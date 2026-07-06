@@ -1,0 +1,74 @@
+{
+  "bugs": [
+    {
+      "bug_id": "gt_calculator_0",
+      "file_path": "calculator.py",
+      "line_start": 18,
+      "line_end": 18,
+      "bug_type": "off_by_one",
+      "severity": "medium",
+      "description": "range(start, end) excludes the end value, causing the sum to miss the last integer. Should be range(start, end + 1).",
+      "expected_fix": "for i in range(start, end + 1):"
+    },
+    {
+      "bug_id": "gt_calculator_1",
+      "file_path": "calculator.py",
+      "line_start": 30,
+      "line_end": 30,
+      "bug_type": "exception_handling",
+      "severity": "high",
+      "description": "Division without checking for zero divisor. Will raise ZeroDivisionError when b == 0.",
+      "expected_fix": "if b == 0: raise ValueError('Division by zero'); return a / b"
+    },
+    {
+      "bug_id": "gt_calculator_2",
+      "file_path": "calculator.py",
+      "line_start": 54,
+      "line_end": 54,
+      "bug_type": "logic_error",
+      "severity": "high",
+      "description": "Uses addition (+) instead of multiplication (*) in the power loop, producing incorrect results.",
+      "expected_fix": "result = result * base"
+    },
+    {
+      "bug_id": "gt_data_loader_0",
+      "file_path": "data_loader.py",
+      "line_start": 27,
+      "line_end": 28,
+      "bug_type": "resource_leak",
+      "severity": "medium",
+      "description": "File handle opened with open() is never explicitly closed. Should use 'with open(...) as f:' context manager.",
+      "expected_fix": "with open(file_path, 'r', encoding='utf-8') as f: reader = csv.DictReader(f); rows = list(reader)"
+    },
+    {
+      "bug_id": "gt_data_loader_1",
+      "file_path": "data_loader.py",
+      "line_start": 45,
+      "line_end": 45,
+      "bug_type": "null_deref",
+      "severity": "high",
+      "description": "parse_config returns None on FileNotFoundError. Calling config[key] on None raises TypeError.",
+      "expected_fix": "if config is None: raise FileNotFoundError(f'Config not found: {config_path}'); return config[key]"
+    },
+    {
+      "bug_id": "gt_auth_0",
+      "file_path": "auth.py",
+      "line_start": 24,
+      "line_end": 24,
+      "bug_type": "security",
+      "severity": "critical",
+      "description": "MD5 is a broken hash algorithm not suitable for password storage. Use bcrypt, argon2, or PBKDF2.",
+      "expected_fix": "hashlib.pbkdf2_hmac('sha256', password.encode(), salt, 100000)"
+    },
+    {
+      "bug_id": "gt_auth_1",
+      "file_path": "auth.py",
+      "line_start": 35,
+      "line_end": 35,
+      "bug_type": "security",
+      "severity": "critical",
+      "description": "String equality (==) for token comparison is vulnerable to timing attacks. Use hmac.compare_digest().",
+      "expected_fix": "return hmac.compare_digest(input_hash, stored_hash)"
+    }
+  ]
+}

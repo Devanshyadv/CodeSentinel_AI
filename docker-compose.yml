@@ -1,0 +1,51 @@
+version: "3.9"
+
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: codesentinel-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_models:/root/.ollama
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:11434/api/tags"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: codesentinel-app
+    ports:
+      - "8000:8000"   # FastAPI
+      - "8501:8501"   # Streamlit
+    environment:
+      - OLLAMA_BASE_URL=http://ollama:11434
+      - LLM_MODEL=llama3.2
+      - EMBEDDING_MODEL=all-MiniLM-L6-v2
+      - FAISS_INDEX_PATH=/data/faiss_index
+      - REPO_CLONE_DIR=/data/repos
+      - CONFIDENCE_THRESHOLD=0.70
+      - MAX_RETRIES=3
+    env_file:
+      - .env
+    volumes:
+      - ./data:/data
+    depends_on:
+      ollama:
+        condition: service_healthy
+    restart: unless-stopped
+    command: >
+      sh -c "
+        uvicorn codesentinel.api.main:app --host 0.0.0.0 --port 8000 &
+        streamlit run codesentinel/ui/app.py --server.port 8501 --server.address 0.0.0.0
+      "
+
+volumes:
+  ollama_models:
+    driver: local
